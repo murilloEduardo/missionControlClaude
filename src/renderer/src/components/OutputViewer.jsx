@@ -33,11 +33,22 @@ export default function OutputViewer({ task, tasks, onSelectTask }) {
           </div>
         ) : (
           <div className="p-6">
-            <div className="mb-4 pb-4 border-b border-slate-700">
-              <h2 className="text-white font-semibold">{task.title}</h2>
-              <p className="text-slate-400 text-xs mt-1">
-                {new Date(task.created_at).toLocaleString('es-ES')}
-              </p>
+            <div className="mb-4 pb-4 border-b border-slate-700 flex items-start justify-between">
+              <div>
+                <h2 className="text-white font-semibold">{task.title}</h2>
+                <p className="text-slate-400 text-xs mt-1">
+                  {new Date(task.created_at).toLocaleString('es-ES')}
+                </p>
+              </div>
+              <button
+                onClick={() => {
+                  navigator.clipboard.writeText(task.output)
+                  alert('Copiado al portapapeles')
+                }}
+                className="px-3 py-1.5 text-xs bg-blue-600 hover:bg-blue-500 text-white rounded-lg transition-colors shrink-0 ml-4"
+              >
+                📋 Copiar
+              </button>
             </div>
             <pre className="text-slate-300 text-sm whitespace-pre-wrap font-mono leading-relaxed">
               {task.output}

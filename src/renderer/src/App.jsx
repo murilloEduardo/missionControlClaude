@@ -3,6 +3,7 @@ import AgentCard from './components/AgentCard'
 import LogViewer from './components/LogViewer'
 import TaskHistory from './components/TaskHistory'
 import OutputViewer from './components/OutputViewer'
+import Scheduler from './components/Scheduler'
 
 const TABS = ['Agentes', 'Historial', 'Logs', 'Output']
 
@@ -61,23 +62,34 @@ export default function App() {
   }
 
   const activeCount = agents.filter(a => a.status === 'running').length
-  const errorCount = agents.filter(a => a.status === 'error').length
+  const completedToday = tasks.filter(t => {
+    const today = new Date().setHours(0, 0, 0, 0)
+    return t.status === 'completed' && t.created_at >= today
+  }).length
 
   return (
     <div className="flex flex-col h-screen bg-slate-900">
-      {/* Header */}
-      <div className="flex items-center justify-between px-6 py-3 bg-slate-900 border-b border-slate-700/50" style={{ paddingTop: '50px' }}>
+      {/* Header — draggable */}
+      <div
+        className="flex items-center justify-between px-6 bg-slate-900 border-b border-slate-700/50"
+        style={{ paddingTop: '44px', paddingBottom: '12px', WebkitAppRegion: 'drag' }}
+      >
         <div className="flex items-center gap-3">
-          <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="text-white font-semibold tracking-wide text-sm uppercase">Mission Control</span>
+          <span className="text-xl">⚽</span>
+          <div>
+            <h1 className="text-white font-semibold text-sm tracking-wide">MISSION CONTROL</h1>
+            <p className="text-slate-500 text-xs">Mundial 2026 · Content Bot</p>
+          </div>
         </div>
-        <div className="flex items-center gap-4 text-xs text-slate-400">
-          <span>{agents.length} agentes</span>
+        <div className="flex items-center gap-4 text-xs" style={{ WebkitAppRegion: 'no-drag' }}>
           {activeCount > 0 && (
-            <span className="text-emerald-400">{activeCount} activos</span>
+            <span className="flex items-center gap-1.5 text-emerald-400">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              {activeCount} activo{activeCount > 1 ? 's' : ''}
+            </span>
           )}
-          {errorCount > 0 && (
-            <span className="text-red-400">{errorCount} con error</span>
+          {completedToday > 0 && (
+            <span className="text-slate-400">{completedToday} tareas hoy</span>
           )}
         </div>
       </div>
@@ -102,18 +114,21 @@ export default function App() {
       {/* Content */}
       <div className="flex-1 overflow-auto p-6">
         {activeTab === 'Agentes' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {agents.map(agent => (
-              <AgentCard
-                key={agent.id}
-                agent={agent}
-                onStatusChange={handleAgentStatusChange}
-                onSelect={() => {
-                  setSelectedAgent(agent)
-                  setActiveTab('Logs')
-                }}
-              />
-            ))}
+          <div className="flex flex-col gap-4">
+            <Scheduler />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {agents.map(agent => (
+                <AgentCard
+                  key={agent.id}
+                  agent={agent}
+                  onStatusChange={handleAgentStatusChange}
+                  onSelect={() => {
+                    setSelectedAgent(agent)
+                    setActiveTab('Logs')
+                  }}
+                />
+              ))}
+            </div>
           </div>
         )}
 

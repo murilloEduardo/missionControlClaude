@@ -16,9 +16,16 @@ contextBridge.exposeInMainWorld('api', {
   listLogs: (agentId) => ipcRenderer.invoke('logs:list', agentId),
   addLog: (agentId, taskId, level, message) => ipcRenderer.invoke('logs:add', { agentId, taskId, level, message }),
 
+  // Scheduler
+  getScheduler: () => ipcRenderer.invoke('scheduler:get'),
+  startScheduler: (hours) => ipcRenderer.invoke('scheduler:start', hours),
+  stopScheduler: () => ipcRenderer.invoke('scheduler:stop'),
+
   // Eventos en tiempo real
   onAgentsUpdated: (cb) => ipcRenderer.on('agents:updated', cb),
   onNewLog: (cb) => ipcRenderer.on('logs:new', (_, log) => cb(log)),
+  onSchedulerUpdated: (cb) => ipcRenderer.on('scheduler:updated', cb),
   offAgentsUpdated: () => ipcRenderer.removeAllListeners('agents:updated'),
   offNewLog: () => ipcRenderer.removeAllListeners('logs:new'),
+  offSchedulerUpdated: () => ipcRenderer.removeAllListeners('scheduler:updated'),
 })

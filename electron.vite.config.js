@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   main: {
-    plugins: [externalizeDepsPlugin({ exclude: ['lowdb'] })]
+    plugins: [externalizeDepsPlugin({ exclude: ['lowdb', '@anthropic-ai/sdk', 'dotenv', 'rss-parser', 'node-cron'] })]
   },
   preload: {
     plugins: [externalizeDepsPlugin()]

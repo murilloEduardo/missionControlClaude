@@ -1,4 +1,7 @@
 import { getDB } from './db.js'
+import { runAgent } from './agents.js'
+import { runOrchestrator } from './orchestrator.js'
+import { startScheduler, stopScheduler, getSchedulerState } from './scheduler.js'
 import { BrowserWindow } from 'electron'
 
 export function registerIpcHandlers(ipcMain) {
@@ -16,6 +19,14 @@ export function registerIpcHandlers(ipcMain) {
       await db.write()
       addLog(agentId, null, 'info', `Estado cambiado a: ${status}`)
       broadcastAgentUpdate()
+      // Si se inicia, lanzar el agente correspondiente
+      if (status === 'running') {
+        if (agentId === 'orchestrator') {
+          runOrchestrator()
+        } else {
+          runAgent(agentId)
+        }
+      }
     }
     return { ok: true }
   })
@@ -79,6 +90,11 @@ export function registerIpcHandlers(ipcMain) {
   ipcMain.handle('tasks:getOutput', (_, taskId) => {
     return getDB().data.tasks.find(t => t.id === taskId) || null
   })
+
+  // Scheduler
+  ipcMain.handle('scheduler:get', () => getSchedulerState())
+  ipcMain.handle('scheduler:start', (_, hours) => { startScheduler(hours); return { ok: true } })
+  ipcMain.handle('scheduler:stop', () => { stopScheduler(); return { ok: true } })
 }
 
 async function addLog(agentId, taskId, level, message) {
